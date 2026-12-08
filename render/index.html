@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo M3 – Dealer + Taller (render 3D)</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, Segoe UI, sans-serif; background: #cfd9e3; }
+  #info {
+    position: absolute; top: 12px; left: 12px; z-index: 10;
+    background: rgba(20, 26, 33, .84); color: #e8eef4; padding: 12px 14px; border-radius: 8px;
+    font-size: 12.5px; line-height: 1.5; min-width: 250px; pointer-events: none;
+  }
+  #info h1 { font-size: 14px; margin: 0 0 6px; color: #ffc94a; }
+  #info td:last-child { text-align: right; padding-left: 12px; font-variant-numeric: tabular-nums; }
+  .cota { background: rgba(255,255,255,.92); color: #111; padding: 1px 6px; border-radius: 4px;
+          font-size: 12px; font-weight: 600; border: 1px solid #333; white-space: nowrap; }
+  .etiqueta { background: rgba(255, 201, 74, .92); color: #111; padding: 1px 6px; border-radius: 4px;
+              font-size: 11px; font-weight: 700; white-space: nowrap; }
+</style>
+<script src="./config.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.19.2/dist/lil-gui.esm.min.js"
+} }
+</script>
+</head>
+<body>
+<div id="info"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import GUI from 'lil-gui';
+
+// ================================================================ parámetros
+const BASE = structuredClone(window.NAVE_CONFIG);
+const C = structuredClone(BASE);
+const V = { cubierta: true, cercas: true, autos: true, cotas: true, etiquetas: true, entorno: true };
+
+// ================================================================ escena
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(innerWidth, innerHeight);
+Object.assign(labelRenderer.domElement.style, { position: 'absolute', top: '0', pointerEvents: 'none' });
+document.body.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xc9d6e2);
+scene.fog = new THREE.Fog(0xc9d6e2, 90, 260);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 1000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2 - 0.02;
+
+scene.add(new THREE.HemisphereLight(0xeef4ff, 0x6b6250, 1.0));
+const sun = new THREE.DirectionalLight(0xfff3e0, 2.2);
+sun.position.set(-25, 40, 30);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 });
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+// ================================================================ materiales
+function texRayas(fondo, linea, n, vertical = false) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const g = c.getContext('2d'); g.fillStyle = fondo; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = linea;
+  for (let i = 0; i < n; i++) vertical ? g.fillRect(i * 128 / n, 0, 3, 128) : g.fillRect(0, i * 128 / n, 128, 3);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function texGrava() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); g.fillStyle = '#cbbd9f'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 4000; i++) {
+    const v = 150 + Math.random() * 90 | 0;
+    g.fillStyle = `rgb(${v},${v - 12},${v - 35})`;
+    g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 4); return t;
+}
+const std = (o) => new THREE.MeshStandardMaterial(o);
+const M = {
+  acero:      std({ color: 0x1d1f22, metalness: .5, roughness: .45 }),
+  correa:     std({ color: 0x2d3034, metalness: .5, roughness: .5 }),
+  aluzinc:    std({ map: texRayas('#2b2e32', '#1a1c1f', 16, true), metalness: .45, roughness: .55, side: THREE.DoubleSide }),
+  cubierta:   std({ map: texRayas('#34383d', '#1f2225', 24, true), metalness: .45, roughness: .5, side: THREE.DoubleSide }),
+  lucernario: std({ color: 0xf6f3e6, emissive: 0x3a382c, roughness: .3, transparent: true, opacity: .85 }),
+  pulido:     std({ color: 0x9a9ca0, metalness: .1, roughness: .35 }),
+  concreto:   std({ color: 0xbdbcb6, roughness: .9 }),
+  patio:      std({ color: 0xb4b9c2, roughness: .8 }),
+  grava:      std({ map: texGrava(), roughness: 1 }),
+  bordillo:   std({ color: 0xd9d6cf, roughness: .9 }),
+  acera:      std({ color: 0xa7a59f, roughness: .95 }),
+  asfalto:    std({ color: 0x3a3b3d, roughness: .95 }),
+  pasto:      std({ color: 0x7f8f62, roughness: 1 }),
+  blanco:     std({ color: 0xf2f2ee, roughness: .7 }),
+  pintura:    std({ color: 0xffffff, roughness: .8 }),
+  amarillo:   std({ color: 0xf2c200, roughness: .6 }),
+  oscuro:     std({ color: 0x151617, roughness: .9 }),
+  vidrio:     std({ color: 0x9ec7e0, metalness: .2, roughness: .05, transparent: true, opacity: .4, side: THREE.DoubleSide }),
+  verja:      std({ color: 0x1b1c1e, metalness: .5, roughness: .5, transparent: true, opacity: .55, side: THREE.DoubleSide }),
+  porton:     std({ map: texRayas('#202225', '#0d0e0f', 10), metalness: .5, roughness: .5 }),
+  muro:       std({ color: 0xc7c2b8, roughness: .95 }),
+  agua:       std({ color: 0x5f8db3, metalness: .2, roughness: .15, transparent: true, opacity: .7 }),
+  herramienta:std({ color: 0xb3261e, metalness: .4, roughness: .5 }),
+  rueda:      std({ color: 0x1b1b1b, roughness: .9 }),
+  tronco:     std({ color: 0x8b6f4e, roughness: 1 }),
+  hoja:       std({ color: 0x3f7a35, roughness: .9, side: THREE.DoubleSide }),
+  lampara:    std({ color: 0xfff1c4, emissive: 0xffe2a0, emissiveIntensity: 1.2 }),
+  cota:       new THREE.LineBasicMaterial({ color: 0x111111 }),
+};
+const coloresAuto = [0xecf0f1, 0x7f8c8d, 0xb0302a, 0xf4f4f4, 0x24407a, 0xa9a9a9, 0xffffff, 0x222222, 0x5d6d7e];
+
+// ================================================================ helpers
+let G = null;                         // grupo raíz (se reconstruye)
+let F, D;                             // frente y fondo del solar
+const X = u => u - F / 2;             // u: desde lindero izquierdo  → x
+const Z = v => v - D / 2;             // v: desde lindero de fondo   → z (+z = avenida)
+
+function caja(w, h, d, mat, x, y, z, parent = G) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+// Caja en coordenadas de planta (u0,v0)-(u1,v1), desde y0 con altura h
+const rect = (u0, v0, u1, v1, y0, h, mat, parent = G) =>
+  caja(u1 - u0, h, v1 - v0, mat, X((u0 + u1) / 2), y0 + h / 2, Z((v0 + v1) / 2), parent);
+
+function etiqueta(texto, u, y, v, clase = 'etiqueta') {
+  const div = document.createElement('div'); div.className = clase; div.textContent = texto;
+  const o = new CSS2DObject(div); o.position.set(X(u), y, Z(v)); G.add(o); return o;
+}
+function linea(pts) {
+  G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([u, y, v]) => new THREE.Vector3(X(u), y, Z(v)))), M.cota));
+}
+const fmt = (v, d = 2) => v.toLocaleString('es', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function auto(u, y, v, color, rotY = 0) {
+  const g = new THREE.Group(); G.add(g); g.position.set(X(u), y, Z(v)); g.rotation.y = rotY;
+  const p = std({ color, metalness: .6, roughness: .3 });
+  caja(1.82, .72, 4.5, p, 0, .68, 0, g);
+  caja(1.64, .62, 2.5, p, 0, 1.34, -.25, g);
+  caja(1.66, .46, 2.3, M.vidrio, 0, 1.34, -.25, g);
+  for (const sx of [-.86, .86]) for (const sz of [-1.45, 1.45]) {
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .26, 20), M.rueda);
+    r.rotation.z = Math.PI / 2; r.position.set(sx, .34, sz); r.castShadow = true; g.add(r);
+  }
+}
+function palma(u, v, h = 4.5) {
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(.12, .18, h, 8), M.tronco);
+  t.position.set(X(u), h / 2, Z(v)); t.castShadow = true; G.add(t);
+  for (let i = 0; i < 8; i++) {
+    const f = new THREE.Mesh(new THREE.ConeGeometry(.35, 2.4, 4, 1, true), M.hoja);
+    f.scale.set(1, 1, .15);
+    const ang = i / 8 * Math.PI * 2;
+    f.position.set(X(u) + Math.cos(ang) * .9, h - .1, Z(v) + Math.sin(ang) * .9);
+    f.rotation.set(0, -ang, 0); f.rotateZ(-Math.PI / 2 - .35);
+    f.castShadow = true; G.add(f);
+  }
+}
+function farol(u, v, nombre) {
+  rect(u - .06, v - .06, u + .06, v + .06, 0, 4, M.acero);
+  rect(u - .25, v - .12, u + .25, v + .12, 4, .12, M.lampara);
+  if (V.etiquetas) etiqueta(nombre, u, 4.6, v);
+}
+// Verja baja (frente): bordillo + postes + panel semitransparente
+function verja(u0, u1, v, h) {
+  rect(u0, v - .1, u1, v + .1, 0, .2, M.bordillo);
+  for (let u = u0; u <= u1 + .01; u += Math.min(2.525, (u1 - u0))) rect(u - .05, v - .05, u + .05, v + .05, .2, h + .1, M.acero);
+  rect(u0, v - .02, u1, v + .02, .2 + h, .05, M.acero);
+  rect(u0, v - .01, u1, v + .01, .2, h, M.verja);
+}
+// Cerca opaca de aluzinc (segmento alineado a un eje)
+function cerca(u0, v0, u1, v1, h) {
+  const e = .05, m = M.aluzinc.clone(); m.map = M.aluzinc.map.clone(); m.map.needsUpdate = true;
+  m.map.repeat.set(Math.max(u1 - u0, v1 - v0) / 1.2, 1);
+  if (u0 === u1) rect(u0 - e / 2, v0, u0 + e / 2, v1, 0, h, m);
+  else rect(u0, v0 - e / 2, u1, v0 + e / 2, 0, h, m);
+}
+
+// ================================================================ construcción
+function construir() {
+  if (G) { G.traverse(o => { if (o.isCSS2DObject) o.element.remove(); if (o.geometry) o.geometry.dispose(); }); scene.remove(G); }
+  G = new THREE.Group(); scene.add(G);
+
+  F = C.solar.frente; D = C.solar.fondo;
+  const T = C.taller, pw = C.plaza.ancho, pf = C.plaza.fondo;
+  const of = C.oficina, uOf = F - of.ancho, vOf = D - of.fondo;
+  const vF1 = D - pf, vVia = vF1 - C.via;             // fila 1 y vía
+  const uF2 = F - C.fila2 * pw;                       // fila 2 alineada a la derecha
+  const uF1a = C.porton, uF1b = C.porton + C.fila1 * pw;
+
+  // ---------------- terreno, acera y calle
+  if (V.entorno) {
+    const suelo = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M.pasto);
+    suelo.rotation.x = -Math.PI / 2; suelo.position.y = -.03; suelo.receiveShadow = true; G.add(suelo);
+    rect(-20, D + 2.6, F + 20, D + 12, -.02, .02, M.asfalto);
+    for (let u = -18; u < F + 18; u += 6) rect(u, D + 7.2, u + 3, D + 7.35, 0, .005, M.pintura);
+    rect(-20, D, F + 20, D + 2.6, 0, .12, M.acera);
+    rect(-20, D + 2.45, F + 20, D + 2.6, 0, .14, M.amarillo);
+    // linderos vecinos (muros)
+    rect(-.4, -6, 0, -.05, 0, 3, M.muro); rect(-12, -.4, F + 12, -.05, 0, 3.2, M.muro);
+  }
+
+  // ---------------- pisos del solar
+  rect(0, 0, F, D, -.02, .04, M.concreto);                              // concreto simple (vía, entrada)
+  rect(0, pf, F, vVia, 0, .025, M.patio);                               // patio de maniobra / pasillo fila 2
+  rect(0, 0, T.largo, T.profundidad, 0, .04, M.pulido);                 // taller: concreto pulido
+  // círculo de giro / entrega y flecha de sentido único
+  const anillo = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.52, 64), M.oscuro);
+  anillo.rotation.x = -Math.PI / 2; anillo.position.set(X(7.2), .03, Z(8.2)); G.add(anillo);
+  rect(5.5, vVia + 1.45, uOf - 5.5, vVia + 1.55, .02, .01, M.pintura);
+  const flecha = new THREE.Mesh(new THREE.ConeGeometry(.45, 1.1, 3), M.pintura);
+  flecha.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); flecha.scale.z = .02;
+  flecha.position.set(X(uOf - 5), .03, Z(vVia + 1.5)); G.add(flecha);
+
+  // ---------------- exhibición (grava + plazas)
+  const filas = [
+    { n: C.fila1, u0: uF1a, v0: vF1, nombre: 'F1' },
+    { n: C.fila2, u0: uF2, v0: 0, nombre: 'F2' },
+  ];
+  let k = 0;
+  for (const f of filas) {
+    const g = rect(f.u0, f.v0, f.u0 + f.n * pw, f.v0 + pf, 0, .06, M.grava.clone());
+    g.material.map = M.grava.map.clone(); g.material.map.repeat.set(f.n * 1.2, 2.4); g.material.map.needsUpdate = true;
+    for (let i = 0; i <= f.n; i++) rect(f.u0 + i * pw - .05, f.v0 + .1, f.u0 + i * pw + .05, f.v0 + pf - .1, .06, .02, M.bordillo);
+    for (let i = 0; i < f.n; i++) {
+      const uc = f.u0 + (i + .5) * pw;
+      if (V.autos) auto(uc, .06, f.v0 + pf / 2, coloresAuto[k++ % coloresAuto.length]);
+      if (V.etiquetas) etiqueta(`${f.nombre}-${i + 1}`, uc, .3, f.v0 + (f.nombre === 'F1' ? pf - .35 : pf - .35));
+    }
+    rect(f.u0, f.v0 + pf - .08, f.u0 + f.n * pw, f.v0 + pf + .08, 0, .14, M.bordillo);   // bordillo hacia el pasillo
+  }
+
+  // ---------------- taller (nave)
+  const L = T.largo, P = T.profundidad, H = T.alturaAlero, Hc = T.alturaCumbrera;
+  const a = Math.atan((Hc - H) / (P / 2)), tg = Math.tan(a);
+  const yr = v => H + (P / 2 - Math.abs(v - P / 2)) * tg;           // eje de vigas
+  const nB = C.bahias.length, bw = L / nB;
+  // pórticos
+  for (let i = 0; i <= nB; i++) {
+    const u = Math.min(Math.max(i * bw, .15), L - .15);
+    for (const v of [.15, P - .15]) rect(u - .15, v - .12, u + .15, v + .12, 0, H, M.acero);
+    rect(u - .3, P - .4, u + .3, P + .1, 0, .02, M.oscuro);           // placa base
+    const Lr = (P / 2) / Math.cos(a);
+    for (const s of [-1, 1]) {
+      const vig = caja(.2, .4, Lr, M.acero, X(u), (H + Hc) / 2 - .1, Z(P / 2 + s * P / 4));
+      vig.rotation.x = s * a;
+    }
+  }
+  // vigas de alero y correas
+  for (const v of [.15, P - .15]) rect(0, v - .1, L, v + .1, H - .35, .35, M.acero);
+  for (let v = .4; v < P - .2; v += 1.05) rect(0, v - .06, L, v + .06, yr(v) + .13, .15, M.correa);
+  // cubierta + lucernarios
+  if (V.cubierta) {
+    const vuelo = .5, hs = P / 2 + vuelo, Ls = hs / Math.cos(a);
+    for (const s of [-1, 1]) {
+      const m = M.cubierta.clone(); m.map = M.cubierta.map.clone(); m.map.repeat.set((L + 1) / 1.5, 1); m.map.needsUpdate = true;
+      const c = caja(L + 1, .05, Ls, m, X(L / 2), H + (P / 2 - hs / 2) * tg + .33, Z(P / 2 + s * hs / 2));
+      c.rotation.x = s * a;
+      if (T.lucernarios) for (let i = 0; i < nB; i++) {
+        const l = caja(1.1, .03, Ls * .9, M.lucernario, X((i + .5) * bw), H + (P / 2 - hs / 2) * tg + .37, Z(P / 2 + s * hs / 2));
+        l.rotation.x = s * a;
+      }
+    }
+    rect(-.5, P / 2 - .25, L + .5, P / 2 + .25, Hc + .33, .08, M.correa);   // cumbrera
+  }
+  // cerramientos de aluzinc
+  if (T.cerrarFondo) cerca(0, .03, L, .03, H + .3);
+  if (T.cerrarLateralIzq) {
+    const sh = new THREE.Shape([[0, 0], [P, 0], [P, H + .3], [P / 2, Hc + .33], [0, H + .3]].map(p => new THREE.Vector2(...p)));
+    const m = M.aluzinc.clone(); m.map = M.aluzinc.map.clone(); m.map.repeat.set(.6, .15); m.map.needsUpdate = true;
+    const g = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: false }), m);
+    g.rotation.y = -Math.PI / 2; g.position.set(X(.08), 0, Z(0)); g.castShadow = g.receiveShadow = true; G.add(g);
+  }
+  // equipamiento por bahía
+  for (let i = 1; i < nB; i++) rect(i * bw - .06, .3, i * bw + .06, P - .2, .04, .01, M.amarillo);
+  rect(.2, P - .26, L - .2, P - .14, .04, .01, M.amarillo);
+  C.bahias.forEach((nombre, i) => {
+    const uc = (i + .5) * bw, vc = 3.35;
+    if (V.etiquetas) etiqueta(nombre, uc, .4, P - .6);
+    // lámpara colgante (HB LED)
+    rect(uc - .02, vc - .02, uc + .02, vc + .02, H - 1.6, 1.6, M.acero);
+    const lamp = new THREE.Mesh(new THREE.ConeGeometry(.45, .4, 20, 1, true), M.acero);
+    lamp.position.set(X(uc), H - 1.75, Z(vc)); G.add(lamp);
+    rect(uc - .2, vc - .2, uc + .2, vc + .2, H - 1.95, .05, M.lampara);
+    const luz = new THREE.PointLight(0xffe6b8, 40, 14, 1.6);
+    luz.position.set(X(uc), H - 2.1, Z(vc)); G.add(luz);
+    // banco de trabajo / herramientas al fondo
+    rect(uc - 1.6, .25, uc - .4, .85, 0, .95, M.herramienta);
+    rect(uc + .6, .25, uc + 1.6, .75, 0, 1.2, M.correa);
+    const tipo = nombre.toUpperCase();
+    if (tipo.includes('FOSA')) {
+      const fa = C.fosa.ancho, fl = C.fosa.largo, v0 = vc - fl / 2;
+      rect(uc - fa / 2 - .12, v0 - .12, uc + fa / 2 + .12, v0 + fl + .12, .04, .012, M.amarillo);
+      rect(uc - fa / 2, v0, uc + fa / 2, v0 + fl, .04, .015, M.oscuro);
+      for (let s = 0; s < 4; s++) rect(uc - fa / 2 + .05, v0 + .1 + s * .28, uc + fa / 2 - .05, v0 + .3 + s * .28, .045, .01, M.correa);
+    } else if (tipo.includes('ELEVADOR')) {
+      for (const s of [-1, 1]) {
+        rect(uc + s * 1.65 - .18, vc - .18, uc + s * 1.65 + .18, vc + .18, 0, 3.6, M.amarillo);
+        rect(uc + s * 1.65 - .35, vc - .35, uc + s * 1.65 + .35, vc + .35, .04, .04, M.amarillo);
+        rect(uc + s * 1.2 - .1, vc - .9, uc + s * 1.2 + .1, vc + .9, 1.6, .1, M.amarillo);
+      }
+      rect(uc - 1.65, vc - .1, uc + 1.65, vc + .1, 3.5, .15, M.amarillo);
+      rect(uc - 1.3, vc - 2.3, uc - 1.2, vc + 2.3, .04, .01, M.amarillo);
+      rect(uc + 1.2, vc - 2.3, uc + 1.3, vc + 2.3, .04, .01, M.amarillo);
+      if (V.autos) auto(uc, 1.7, vc, 0xf3f3f3, Math.PI);
+    } else if (tipo.includes('LAVADO')) {
+      rect(uc - 2, 1, uc + 2, P - .4, .04, .008, M.agua);
+      rect(uc - .3, vc - .15, uc + .3, vc + .15, .05, .01, M.oscuro);               // sumidero + trampa
+      rect(uc + 1.9, .1, uc + 2.2, .4, 0, 1.1, std({ color: 0x2b6cb0 }));          // hidrolavadora
+      if (V.etiquetas) etiqueta('A1 agua', L - .4, 1.6, .5);
+    }
+  });
+
+  // ---------------- oficina existente (2 niveles) + escalera metálica
+  {
+    const h = of.alturaNivel, u0 = uOf, u1 = F, v0 = vOf, v1 = D;
+    for (const y of [0, h, 2 * h]) rect(u0, v0, u1, v1, y, .22, M.blanco);           // losas
+    rect(u0 - .1, v0 - .1, u1 + .1, v1 + .1, 2 * h + .22, .45, M.blanco);           // pretil
+    for (const [u, v] of [[u0, v0], [u1, v0], [u0, v1], [u1, v1]])
+      rect(u - .14, v - .14, u + .14, v + .14, 0, 2 * h + .2, M.blanco);
+    rect(u1 - .2, v0, u1, v1, 0, 2 * h, M.blanco);                                   // muro medianero
+    for (const y of [.22, h + .22]) {
+      rect(u0, v1 - .03, u1 - .2, v1, y, h - .22, M.vidrio);
+      rect(u0, v0, u0 + .03, v1, y, h - .22, M.vidrio);
+      rect(u0, v0, u1 - .2, v0 + .03, y, h - .22, M.vidrio);
+      for (let u = u0 + of.ancho / 3; u < u1 - .3; u += of.ancho / 3) rect(u - .03, v1 - .05, u + .03, v1, y, h - .22, M.acero);
+    }
+    rect(u0 + .6, v1 - 2, u0 + 2.4, v1 - 1.2, .22, .75, std({ color: 0x8a6b4f }));   // escritorio
+    rect(u0 + 1, v0 + 1.2, u0 + 3.6, v0 + 2.4, h + .22, .75, std({ color: 0x5a4636 })); // mesa nivel 2
+    if (V.etiquetas) etiqueta('OFICINA (existente) – 2 niveles', (u0 + u1) / 2, 2 * h + 1.1, (v0 + v1) / 2);
+    // escalera: sube de izquierda a derecha por el lado del patio
+    const nE = 17, ua = u0 + .1, ub = u1 - .2, ve0 = v0 - .9, ve1 = v0 - .1, paso = (ub - ua) / nE, cont = (h + .22) / nE;
+    for (let s = 0; s < nE; s++) rect(ua + s * paso, ve0, ua + (s + 1) * paso, ve1, (s + 1) * cont - .05, .05, M.acero);
+    const zanca = caja(Math.hypot(ub - ua, h), .25, .06, M.acero, X((ua + ub) / 2), h / 2 + .1, Z(ve0));
+    zanca.rotation.z = Math.atan(h / (ub - ua));
+    const bar = caja(Math.hypot(ub - ua, h), .05, .05, M.acero, X((ua + ub) / 2), h / 2 + 1.1, Z(ve0));
+    bar.rotation.z = Math.atan(h / (ub - ua));
+    if (V.etiquetas) etiqueta('Escalera metálica', (ua + ub) / 2, h / 2 + 1.6, ve0);
+  }
+
+  // ---------------- cercas, verja y portón
+  if (V.cercas) {
+    const cc = C.cercas;
+    cerca(0, 0, 0, D, cc.aluzinc);                              // lateral izquierdo
+    cerca(L, 0, F, 0, cc.aluzinc);                              // fondo (tras fila 2)
+    rect(F - .2, 0, F, vOf, 0, cc.muroExistente, M.muro);       // lindero derecho: muro existente
+    for (let v = 0; v <= vOf; v += 2) rect(F - .14, v - .03, F - .08, v + .03, cc.muroExistente, cc.baranda, M.acero);
+    rect(F - .15, 0, F - .07, vOf, cc.muroExistente + cc.baranda - .05, .05, M.acero);
+    verja(uF1a, uF1b, D, cc.verja);
+    // portón bajo de entrada / salida
+    const m = M.porton.clone(); m.map = M.porton.map.clone(); m.map.repeat.set(1, 1.5); m.map.needsUpdate = true;
+    rect(0, D - .05, C.porton, D + .05, .05, 1.3, m);
+    rect(-.1, D - .15, .15, D + .15, 0, 1.6, M.blanco); rect(C.porton - .15, D - .15, C.porton + .1, D + .15, 0, 1.6, M.blanco);
+  }
+  if (V.etiquetas) {
+    etiqueta('ENTRADA / SALIDA', C.porton / 2, .3, (vF1 + D) / 2);
+    etiqueta('VÍA 3.00 m – un solo sentido →', (uF1a + uOf) / 2, .3, vVia + .6);
+    etiqueta('PATIO DE MANIOBRA / GIRO / ENTREGA', 7.2, .3, 6.4 + 1.4);
+    etiqueta('PASILLO FILA 2 / PATIO', (uF2 + F) / 2, .3, (pf + vVia) / 2);
+  }
+  palma(.8, vF1 + .7); palma(L + .55, pf + .35); palma(F - .7, 9.1);
+  farol(.6, D - .6, 'L1'); farol(F - .5, D - .3, 'L2'); farol(18.6, D - .3, 'L3'); farol(21.2, 7.5, 'L4');
+
+  // ---------------- cotas
+  if (V.cotas) {
+    const y = .15, vc = D + 1.4, uc = -1.6;
+    linea([[0, y, vc], [F, y, vc]]); linea([[0, y, vc - .4], [0, y, vc + .4]]); linea([[F, y, vc - .4], [F, y, vc + .4]]);
+    etiqueta(`${fmt(F)} m`, F / 2, y, vc, 'cota');
+    linea([[uc, y, 0], [uc, y, D]]); linea([[uc - .4, y, 0], [uc + .4, y, 0]]); linea([[uc - .4, y, D], [uc + .4, y, D]]);
+    etiqueta(`${fmt(D)} m`, uc, y, D / 2, 'cota');
+    etiqueta(`Taller ${fmt(L)} × ${fmt(P)} m`, L / 2, Hc + 1.2, P / 2, 'cota');
+    linea([[L + .4, 0, P], [L + .4, H, P]]);
+    etiqueta(`h ${fmt(H, 1)}–${fmt(Hc, 1)} m`, L + .4, H / 2, P, 'cota');
+    etiqueta(`Oficina ${fmt(of.ancho)} × ${fmt(of.fondo)} m`, (uOf + F) / 2, .3, D + .6, 'cota');
+  }
+
+  // ---------------- panel de datos
+  document.getElementById('info').innerHTML = `
+    <h1>${C.proyecto}</h1>
+    <table>
+      <tr><td>Solar</td><td>${fmt(F)} × ${fmt(D)} m = ${fmt(F * D, 1)} m²</td></tr>
+      <tr><td>Taller</td><td>${fmt(L)} × ${fmt(P)} m = ${fmt(L * P, 1)} m²</td></tr>
+      <tr><td>Bahías</td><td>${nB} × ${fmt(bw)} m</td></tr>
+      <tr><td>Altura libre</td><td>${fmt(H, 1)} – ${fmt(Hc, 1)} m</td></tr>
+      <tr><td>Exhibición</td><td>${C.fila1 + C.fila2} plazas (${C.fila1} + ${C.fila2})</td></tr>
+      <tr><td>Plaza</td><td>${fmt(pw, 3)} × ${fmt(pf)} m</td></tr>
+      <tr><td>Vía interna</td><td>${fmt(C.via)} m, un sentido</td></tr>
+      <tr><td>Oficina</td><td>${fmt(of.ancho)} × ${fmt(of.fondo)} m, 2 niv.</td></tr>
+    </table>`;
+}
+
+// ================================================================ vistas
+function vista(tipo) {
+  const v = {
+    aerea:    [[0, 21, D / 2 + 17], [0, 0, -2.5]],
+    perspectiva: [[-22, 16, D / 2 + 18], [0, 1, 0]],
+    planta:   [[0, 42, .01], [0, 0, 0]],
+    taller:   [[X(C.taller.largo / 2), 4.5, Z(C.taller.profundidad + 11)], [X(C.taller.largo / 2), 2.5, Z(2)]],
+    interior: [[X(1.2), 1.7, Z(C.taller.profundidad + 2)], [X(C.taller.largo), 2.2, Z(1)]],
+    calle:    [[4, 1.7, D / 2 + 9], [0, 2, 0]],
+  }[tipo];
+  camera.position.set(...v[0]); controls.target.set(...v[1]); controls.update();
+}
+
+// ================================================================ GUI
+const gui = new GUI({ title: 'Modelo M3 – parámetros' });
+const r = () => construir();
+const ft = gui.addFolder('Taller');
+ft.add(C.taller, 'largo', 8, 20, .05).name('Largo').onFinishChange(r);
+ft.add(C.taller, 'profundidad', 4, 10, .05).name('Profundidad').onFinishChange(r);
+ft.add(C.taller, 'alturaAlero', 3, 10, .1).name('Altura alero').onFinishChange(r);
+ft.add(C.taller, 'alturaCumbrera', 3, 11, .1).name('Altura cumbrera').onFinishChange(r);
+ft.add(C.taller, 'lucernarios').name('Lucernarios').onChange(r);
+ft.add(C.taller, 'cerrarFondo').name('Cerrar fondo').onChange(r);
+ft.add(C.taller, 'cerrarLateralIzq').name('Cerrar lateral izq.').onChange(r);
+const fe = gui.addFolder('Exhibición y accesos');
+fe.add(C, 'fila1', 0, 10, 1).name('Plazas fila 1').onFinishChange(r);
+fe.add(C, 'fila2', 0, 8, 1).name('Plazas fila 2').onFinishChange(r);
+fe.add(C.cercas, 'aluzinc', 1.5, 4, .1).name('Altura cerca aluzinc').onFinishChange(r);
+const fv = gui.addFolder('Visualización');
+for (const [k, n] of [['cubierta', 'Cubierta'], ['cercas', 'Cercas'], ['autos', 'Autos'], ['cotas', 'Cotas'], ['etiquetas', 'Etiquetas'], ['entorno', 'Calle / entorno']])
+  fv.add(V, k).name(n).onChange(r);
+const A = {
+  aerea: () => vista('aerea'), perspectiva: () => vista('perspectiva'), planta: () => vista('planta'),
+  taller: () => vista('taller'), interior: () => vista('interior'), calle: () => vista('calle'),
+  png: () => {
+    renderer.render(scene, camera);
+    const a = document.createElement('a'); a.download = 'modelo-m3.png';
+    a.href = renderer.domElement.toDataURL('image/png'); a.click();
+  },
+  copiar: () => {
+    navigator.clipboard?.writeText('window.NAVE_CONFIG = ' + JSON.stringify(C, null, 2) + ';');
+    alert('Configuración copiada. Pégala en render/config.js para fijarla.');
+  },
+  restablecer: () => {
+    Object.assign(C, structuredClone(BASE));
+    gui.destroy(); location.reload();
+  },
+};
+const fc = gui.addFolder('Vistas y exportar');
+fc.add(A, 'aerea').name('Vista aérea frontal');
+fc.add(A, 'perspectiva').name('Vista perspectiva');
+fc.add(A, 'planta').name('Vista planta');
+fc.add(A, 'taller').name('Vista taller');
+fc.add(A, 'interior').name('Interior del taller');
+fc.add(A, 'calle').name('Desde la calle');
+fc.add(A, 'png').name('📷 Descargar PNG');
+fc.add(A, 'copiar').name('📋 Copiar config');
+fc.add(A, 'restablecer').name('↺ Restablecer');
+fe.close(); fv.close();
+
+// ================================================================ loop
+construir();
+vista('aerea');
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
+});
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); labelRenderer.render(scene, camera); });
+window.__m3 = { C, V, construir, vista };
+</script>
+</body>
+</html>

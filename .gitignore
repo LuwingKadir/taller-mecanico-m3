@@ -1,0 +1,12 @@
+﻿# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editores / herramientas
+.vscode/
+.claude/
+
+# Temporales
+*.tmp
+~$*
