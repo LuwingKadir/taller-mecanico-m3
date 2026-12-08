@@ -57,7 +57,7 @@ Cotas en metros. Cuando cambie algo, actualizar también `render/config.js`.
 | Lindero derecho          | Muro existente h = 0,60 m + baranda h = 1,10 m | |
 | Oficina (existente)      | 5,05 × 6,40 m                 | Nivel 1 oficina; nivel 2 estructura metálica con cristales |
 | Escalera metálica        | Lado patio de la oficina      | |
-| Luminarias               | L1–L4 (+ HB alta LED en taller) | |
+| Luminarias               | L1 y L2 (+ HB alta LED en taller) | L3 y L4 eliminadas |
 | Puntos de agua           | A2 (oficina)                  | A1 del lavado, eliminado |
 
 ## Pendiente de definir

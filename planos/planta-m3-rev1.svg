@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 790" width="1060" height="790" font-family="Segoe UI, Arial, sans-serif">
+  <!-- Escala de dibujo: 1 m = 30 px. Origen del solar en (80, 80). u = desde lindero izq., v = desde lindero de fondo. -->
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M2,8 L8,2" stroke="#2a8a2a" stroke-width="1.5"/>
+    </marker>
+    <pattern id="grava" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#e6d8b8"/>
+      <circle cx="2" cy="2" r="0.9" fill="#c9b78e"/><circle cx="6" cy="5" r="0.8" fill="#bfae86"/>
+    </pattern>
+    <pattern id="escalera" width="8" height="24" patternUnits="userSpaceOnUse">
+      <rect width="8" height="24" fill="#f4f4f4"/><line x1="0" y1="0" x2="0" y2="24" stroke="#333" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+
+  <rect width="1060" height="790" fill="#ffffff"/>
+  <text x="80" y="28" font-size="18" font-weight="600">MODELO M3 – REVISIÓN 1 · TALLER DE EXTREMO A EXTREMO (10 PUESTOS)</text>
+
+  <!-- ============ Pisos ============ -->
+  <!-- Patio de maniobra v 6.50–10.00 -->
+  <rect x="80" y="275" width="877.5" height="105" fill="#c9ced6"/>
+  <!-- Vía v 10–13, u 0–24.20 -->
+  <rect x="80" y="380" width="726" height="90" fill="#e2e2de"/>
+  <!-- Zona libre junto a escalera u 24.20–29.25, v 10–11.60 -->
+  <rect x="806" y="380" width="151.5" height="48" fill="#c9ced6"/>
+  <!-- Entrada / salida u 0–4, v 13–18 -->
+  <rect x="80" y="470" width="120" height="150" fill="#e2e2de"/>
+
+  <!-- ============ Taller 29.25 x 6.50 ============ -->
+  <rect x="80" y="80" width="877.5" height="195" fill="#a4a9b0" stroke="#111" stroke-width="2"/>
+  <!-- divisiones de puestos cada 2.925 m (87.75 px) -->
+  <g stroke="#e8b800" stroke-width="2">
+    <line x1="167.75" y1="89" x2="167.75" y2="269"/><line x1="255.5" y1="89" x2="255.5" y2="269"/>
+    <line x1="343.25" y1="89" x2="343.25" y2="269"/><line x1="431" y1="89" x2="431" y2="269"/>
+    <line x1="518.75" y1="89" x2="518.75" y2="269"/><line x1="606.5" y1="89" x2="606.5" y2="269"/>
+    <line x1="694.25" y1="89" x2="694.25" y2="269"/><line x1="782" y1="89" x2="782" y2="269"/>
+    <line x1="869.75" y1="89" x2="869.75" y2="269"/>
+  </g>
+  <!-- columnas de pórticos cada 5.85 m (175.5 px) -->
+  <g fill="#111">
+    <rect x="80" y="80" width="9" height="9"/><rect x="80" y="266" width="9" height="9"/>
+    <rect x="251" y="80" width="9" height="9"/><rect x="251" y="266" width="9" height="9"/>
+    <rect x="426.5" y="80" width="9" height="9"/><rect x="426.5" y="266" width="9" height="9"/>
+    <rect x="602" y="80" width="9" height="9"/><rect x="602" y="266" width="9" height="9"/>
+    <rect x="777.5" y="80" width="9" height="9"/><rect x="777.5" y="266" width="9" height="9"/>
+    <rect x="948.5" y="80" width="9" height="9"/><rect x="948.5" y="266" width="9" height="9"/>
+  </g>
+  <!-- P1 fosa 1.00 x 4.50 -->
+  <rect x="105.4" y="109.4" width="37" height="142" fill="none" stroke="#e8b800" stroke-width="4"/>
+  <rect x="108.9" y="113" width="30" height="135" fill="#3d3d3d"/>
+  <text x="123.9" y="185" font-size="10" fill="#fff" text-anchor="middle" transform="rotate(-90 123.9 185)">FOSA 1,00 × 4,50</text>
+  <!-- P2 elevador (2 columnas) -->
+  <rect x="169.3" y="175" width="9" height="11" fill="#e8b800" stroke="#111"/>
+  <rect x="245" y="175" width="9" height="11" fill="#e8b800" stroke="#111"/>
+  <rect x="184.3" y="113" width="54.6" height="135" fill="none" stroke="#333" stroke-dasharray="4 3"/>
+  <!-- P3–P10 vehículos (1.82 x 4.50) -->
+  <g fill="#ffffff" stroke="#333" stroke-width="1.2">
+    <rect x="272.1" y="113" width="54.6" height="135" rx="8"/><rect x="359.8" y="113" width="54.6" height="135" rx="8"/>
+    <rect x="447.6" y="113" width="54.6" height="135" rx="8"/><rect x="535.3" y="113" width="54.6" height="135" rx="8"/>
+    <rect x="623.1" y="113" width="54.6" height="135" rx="8"/><rect x="710.8" y="113" width="54.6" height="135" rx="8"/>
+    <rect x="798.6" y="113" width="54.6" height="135" rx="8"/><rect x="886.3" y="113" width="54.6" height="135" rx="8"/>
+  </g>
+  <g font-size="11" font-weight="700" text-anchor="middle" fill="#111">
+    <text x="123.9" y="265">P1 FOSA</text><text x="211.6" y="265">P2 ELEV.</text>
+    <text x="299.4" y="265">P3</text><text x="387.1" y="265">P4</text><text x="474.9" y="265">P5</text>
+    <text x="562.6" y="265">P6</text><text x="650.4" y="265">P7</text><text x="738.1" y="265">P8</text>
+    <text x="825.9" y="265">P9</text><text x="913.6" y="265">P10</text>
+  </g>
+  <text x="518.75" y="104" font-size="11" text-anchor="middle" fill="#111">TALLER 29,25 × 6,50 — doble altura 6,5–7,0 m — aluzinc — frente abierto al patio</text>
+
+  <!-- ============ Patio y vía ============ -->
+  <circle cx="296" cy="326" r="45" fill="none" stroke="#222" stroke-width="1.5"/>
+  <text x="560" y="320" font-size="12" text-anchor="middle">PATIO DE MANIOBRA / GIRO / ENTREGA (3,50 m)</text>
+  <text x="440" y="412" font-size="12" text-anchor="middle">VÍA 3,00 m — CARRIL ÚNICO, UN SOLO SENTIDO (izq. → der.)</text>
+  <line x1="240" y1="440" x2="680" y2="440" stroke="#222" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <!-- ============ Exhibición fila 1: 8 plazas 2.525 x 5.00 ============ -->
+  <rect x="200" y="470" width="606" height="150" fill="url(#grava)" stroke="#555"/>
+  <g stroke="#555" stroke-width="1">
+    <line x1="275.75" y1="470" x2="275.75" y2="620"/><line x1="351.5" y1="470" x2="351.5" y2="620"/>
+    <line x1="427.25" y1="470" x2="427.25" y2="620"/><line x1="503" y1="470" x2="503" y2="620"/>
+    <line x1="578.75" y1="470" x2="578.75" y2="620"/><line x1="654.5" y1="470" x2="654.5" y2="620"/>
+    <line x1="730.25" y1="470" x2="730.25" y2="620"/>
+  </g>
+  <g font-size="10" text-anchor="middle">
+    <text x="237.9" y="612">F1-1</text><text x="313.6" y="612">F1-2</text><text x="389.4" y="612">F1-3</text>
+    <text x="465.1" y="612">F1-4</text><text x="540.9" y="612">F1-5</text><text x="616.6" y="612">F1-6</text>
+    <text x="692.4" y="612">F1-7</text><text x="768.1" y="612">F1-8</text>
+  </g>
+  <text x="503" y="545" font-size="12" text-anchor="middle">EXHIBICIÓN FILA 1: 8 PLAZAS (2,525 × 5,00 m, grava)</text>
+  <text x="140" y="550" font-size="11" text-anchor="middle" transform="rotate(-90 140 550)">ENTRADA / SALIDA</text>
+
+  <!-- ============ Oficina existente 5.05 x 6.40 + escalera ============ -->
+  <rect x="806" y="401" width="148" height="24" fill="url(#escalera)" stroke="#333"/>
+  <text x="880" y="396" font-size="10" text-anchor="middle">ESCALERA METÁLICA</text>
+  <rect x="806" y="428" width="151.5" height="192" fill="#d3d3d3" stroke="#111" stroke-width="2"/>
+  <text x="881.75" y="505" font-size="13" font-weight="600" text-anchor="middle">OFICINA (existente)</text>
+  <text x="881.75" y="523" font-size="11" text-anchor="middle">5,05 × 6,40 m</text>
+  <text x="881.75" y="545" font-size="10" text-anchor="middle">Nivel 1: oficina</text>
+  <text x="881.75" y="560" font-size="10" text-anchor="middle">Nivel 2: estructura metálica</text>
+  <text x="881.75" y="573" font-size="10" text-anchor="middle">con cristales</text>
+
+  <!-- ============ Linderos ============ -->
+  <rect x="80" y="80" width="877.5" height="540" fill="none" stroke="#111" stroke-width="2.5"/>
+  <line x1="80" y1="275" x2="80" y2="620" stroke="#1d1f22" stroke-width="5"/>
+  <line x1="957.5" y1="275" x2="957.5" y2="428" stroke="#8a8478" stroke-width="5"/>
+  <line x1="80" y1="620" x2="200" y2="620" stroke="#333" stroke-width="6"/>
+  <line x1="200" y1="620" x2="806" y2="620" stroke="#111" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="66" y="447" font-size="10" text-anchor="middle" transform="rotate(-90 66 447)">CERCA ALUZINC NEGRA (nueva)</text>
+  <text x="947" y="328" font-size="9" text-anchor="middle" transform="rotate(-90 947 328)">MURO EXIST. 0,60 + BARANDA 1,10</text>
+  <text x="140" y="637" font-size="10" text-anchor="middle">PORTÓN 4,00 (nuevo, bajo)</text>
+  <text x="503" y="637" font-size="10" text-anchor="middle">VERJA BAJA h = 0,80 (nueva)</text>
+  <!-- luminarias -->
+  <g fill="none" stroke="#d22" stroke-width="1.5">
+    <circle cx="98" cy="602" r="6"/><line x1="92" y1="602" x2="104" y2="602"/><line x1="98" y1="596" x2="98" y2="608"/>
+    <circle cx="942" cy="611" r="6"/><line x1="936" y1="611" x2="948" y2="611"/><line x1="942" y1="605" x2="942" y2="617"/>
+  </g>
+  <text x="110" y="598" font-size="9" fill="#d22">L1</text><text x="926" y="607" font-size="9" fill="#d22">L2</text>
+
+  <!-- ============ Cotas ============ -->
+  <g stroke="#2a8a2a" stroke-width="1" fill="none">
+    <line x1="80" y1="55" x2="957.5" y2="55" marker-start="url(#tick)" marker-end="url(#tick)"/>
+    <line x1="80" y1="50" x2="80" y2="80"/><line x1="957.5" y1="50" x2="957.5" y2="80"/>
+    <line x1="80" y1="660" x2="957.5" y2="660"/>
+    <line x1="80" y1="630" x2="80" y2="666"/><line x1="200" y1="630" x2="200" y2="666"/>
+    <line x1="806" y1="630" x2="806" y2="666"/><line x1="957.5" y1="630" x2="957.5" y2="666"/>
+    <line x1="40" y1="80" x2="40" y2="620"/>
+    <line x1="34" y1="80" x2="80" y2="80"/><line x1="34" y1="620" x2="80" y2="620"/>
+    <line x1="1000" y1="80" x2="1000" y2="620"/>
+    <line x1="960" y1="80" x2="1006" y2="80"/><line x1="960" y1="275" x2="1006" y2="275"/>
+    <line x1="960" y1="380" x2="1006" y2="380"/><line x1="960" y1="470" x2="1006" y2="470"/>
+    <line x1="960" y1="620" x2="1006" y2="620"/>
+  </g>
+  <g fill="#1f7a1f" font-size="12" text-anchor="middle">
+    <text x="518.75" y="49">29,25 (taller: 10 puestos × 2,925)</text>
+    <text x="140" y="676">4,00</text><text x="503" y="676">20,20</text><text x="881.75" y="676">5,05</text>
+    <text x="32" y="350" transform="rotate(-90 32 350)">18,00</text>
+    <text x="1014" y="178" transform="rotate(-90 1014 178)">6,50</text>
+    <text x="1014" y="328" transform="rotate(-90 1014 328)">3,50</text>
+    <text x="1014" y="425" transform="rotate(-90 1014 425)">3,00</text>
+    <text x="1014" y="545" transform="rotate(-90 1014 545)">5,00</text>
+  </g>
+  <text x="518.75" y="700" font-size="10" text-anchor="middle" fill="#555">AVENIDA — sentido del tránsito: izquierda → derecha</text>
+  <line x1="200" y1="708" x2="840" y2="708" stroke="#555" marker-end="url(#flecha)"/>
+
+  <!-- ============ Cajetín ============ -->
+  <rect x="80" y="722" width="877.5" height="56" fill="none" stroke="#111"/>
+  <line x1="560" y1="722" x2="560" y2="778" stroke="#111"/><line x1="780" y1="722" x2="780" y2="778" stroke="#111"/>
+  <text x="92" y="745" font-size="13" font-weight="600">TALLER MECÁNICO + EXHIBICIÓN DE VEHÍCULOS</text>
+  <text x="92" y="766" font-size="11">Solar 29,25 × 18,00 m = 526,5 m² · Cotas en metros</text>
+  <text x="572" y="745" font-size="12" font-weight="600">PLANTA DE DISTRIBUCIÓN</text>
+  <text x="572" y="766" font-size="11">Modelo M3 – Revisión 1</text>
+  <text x="792" y="745" font-size="11">Fecha: 12-2026</text>
+  <text x="792" y="766" font-size="11">Esquemático, sin escala</text>
+</svg>
