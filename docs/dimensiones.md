@@ -3,6 +3,9 @@
 Fuente: `referencias/m3-planta-distribucion.jpeg` (Planta de distribución, escala 1:100 A3, 03-12-2026).
 Cotas en metros. Cuando cambie algo, actualizar también `render/config.js`.
 
+> **Revisión 1 (diciembre 2026):** el taller pasa a ocupar todo el frente del solar (29,25 m) con
+> 10 puestos iguales. Se eliminan el lavado y la fila 2 de exhibición.
+
 ## Solar
 
 | Concepto          | Valor              | Notas |
@@ -15,8 +18,8 @@ Cotas en metros. Cuando cambie algo, actualizar también `render/config.js`.
 
 | Franja                                   | Profundidad | Notas |
 |------------------------------------------|-------------|-------|
-| Taller (izq.) + Exhibición fila 2 (der.) | 5,00 m      | El taller llega a 6,50 m de profundidad |
-| Pasillo de fila 2 / patio de maniobra    | 5,00 m      | Círculo de giro / entrega |
+| Taller (de extremo a extremo)            | 6,50 m      | Ocupa todo el frente de 29,25 m |
+| Patio de maniobra                        | 3,50 m      | Círculo de giro / entrega |
 | Vía de carril único                      | 3,00 m      | Un solo sentido (izq. → der.), uso interno |
 | Exhibición fila 1 + entrada + oficina    | 5,00 m      | Oficina 6,40 m de fondo |
 
@@ -24,13 +27,16 @@ Cotas en metros. Cuando cambie algo, actualizar también `render/config.js`.
 
 | Concepto              | Valor                     | Notas |
 |-----------------------|---------------------------|-------|
-| Largo × profundidad   | 14,10 × 6,50 m (91,65 m²) | Esquina fondo-izquierda del solar |
-| Bahías                | 3 × 4,70 m                | B1 Fosa · B2 Elevador · B3 Lavado |
+| Largo × profundidad   | 29,25 × 6,50 m (190,1 m²) | Doble altura completa de extremo a extremo del solar |
+| Puestos               | 10 × 2,925 m              | Todos del mismo ancho, capacidad total 10 vehículos |
+| Puesto P1             | Fosa                      | Fosa de 1,00 × 4,50 m dentro del puesto |
+| Puesto P2             | Elevador de 2 columnas    | Columnas dentro del ancho del puesto |
+| Puestos P3 – P10      | 8 vehículos               | |
+| Pórticos              | 6 pórticos @ 5,85 m       | 1 pórtico cada 2 puestos |
 | Altura libre          | 6,5 – 7,0 m               | Doble altura |
-| Cerramiento           | Aluzinc                   | Frente abierto hacia el patio |
+| Cerramiento           | Aluzinc                   | Fondo y ambos laterales cerrados; frente abierto hacia el patio |
 | Piso                  | Concreto pulido           | |
-| Fosa (B1)             | 1,00 × 4,50 m             | Profundidad por definir |
-| Lavado (B3)           | Sumidero + trampa         | Agua A1 en esquina |
+| Lavado                | Eliminado                 | |
 
 ## Exhibición
 
@@ -38,8 +44,8 @@ Cotas en metros. Cuando cambie algo, actualizar también `render/config.js`.
 |------------|--------------------------------|-------|
 | Plaza      | 2,525 × 5,00 m                 | Grava |
 | Fila 1     | 8 plazas (20,20 m)             | Junto a la avenida, tras verja baja |
-| Fila 2     | 6 plazas (15,15 m)             | Al fondo, de frente al patio |
-| Total      | 14 plazas                      | |
+| Fila 2     | Eliminada                      | Su franja la ocupa ahora el taller |
+| Total      | 8 plazas                       | |
 
 ## Accesos, cercas y oficina
 
@@ -52,7 +58,7 @@ Cotas en metros. Cuando cambie algo, actualizar también `render/config.js`.
 | Oficina (existente)      | 5,05 × 6,40 m                 | Nivel 1 oficina; nivel 2 estructura metálica con cristales |
 | Escalera metálica        | Lado patio de la oficina      | |
 | Luminarias               | L1–L4 (+ HB alta LED en taller) | |
-| Puntos de agua           | A1 (taller), A2 (oficina)     | |
+| Puntos de agua           | A2 (oficina)                  | A1 del lavado, eliminado |
 
 ## Pendiente de definir
 

@@ -235,6 +235,7 @@ function construir() {
   ];
   let k = 0;
   for (const f of filas) {
+    if (f.n <= 0) continue;
     const g = rect(f.u0, f.v0, f.u0 + f.n * pw, f.v0 + pf, 0, .06, M.grava.clone());
     g.material.map = M.grava.map.clone(); g.material.map.repeat.set(f.n * 1.2, 2.4); g.material.map.needsUpdate = true;
     for (let i = 0; i <= f.n; i++) rect(f.u0 + i * pw - .05, f.v0 + .1, f.u0 + i * pw + .05, f.v0 + pf - .1, .06, .02, M.bordillo);
@@ -250,10 +251,10 @@ function construir() {
   const L = T.largo, P = T.profundidad, H = T.alturaAlero, Hc = T.alturaCumbrera;
   const a = Math.atan((Hc - H) / (P / 2)), tg = Math.tan(a);
   const yr = v => H + (P / 2 - Math.abs(v - P / 2)) * tg;           // eje de vigas
-  const nB = C.bahias.length, bw = L / nB;
-  // pórticos
-  for (let i = 0; i <= nB; i++) {
-    const u = Math.min(Math.max(i * bw, .15), L - .15);
+  const nB = C.puestos, bw = L / nB;                                 // puestos iguales
+  const nPor = Math.ceil(nB / C.puestosPorPortico), sp = L / nPor;  // pórticos
+  for (let i = 0; i <= nPor; i++) {
+    const u = Math.min(Math.max(i * sp, .15), L - .15);
     for (const v of [.15, P - .15]) rect(u - .15, v - .12, u + .15, v + .12, 0, H, M.acero);
     rect(u - .3, P - .4, u + .3, P + .1, 0, .02, M.oscuro);           // placa base
     const Lr = (P / 2) / Math.cos(a);
@@ -272,8 +273,8 @@ function construir() {
       const m = M.cubierta.clone(); m.map = M.cubierta.map.clone(); m.map.repeat.set((L + 1) / 1.5, 1); m.map.needsUpdate = true;
       const c = caja(L + 1, .05, Ls, m, X(L / 2), H + (P / 2 - hs / 2) * tg + .33, Z(P / 2 + s * hs / 2));
       c.rotation.x = s * a;
-      if (T.lucernarios) for (let i = 0; i < nB; i++) {
-        const l = caja(1.1, .03, Ls * .9, M.lucernario, X((i + .5) * bw), H + (P / 2 - hs / 2) * tg + .37, Z(P / 2 + s * hs / 2));
+      if (T.lucernarios) for (let i = 0; i < nPor; i++) {
+        const l = caja(1.1, .03, Ls * .9, M.lucernario, X((i + .5) * sp), H + (P / 2 - hs / 2) * tg + .37, Z(P / 2 + s * hs / 2));
         l.rotation.x = s * a;
       }
     }
@@ -281,51 +282,51 @@ function construir() {
   }
   // cerramientos de aluzinc
   if (T.cerrarFondo) cerca(0, .03, L, .03, H + .3);
-  if (T.cerrarLateralIzq) {
+  const lateral = (u, dir) => {
     const sh = new THREE.Shape([[0, 0], [P, 0], [P, H + .3], [P / 2, Hc + .33], [0, H + .3]].map(p => new THREE.Vector2(...p)));
     const m = M.aluzinc.clone(); m.map = M.aluzinc.map.clone(); m.map.repeat.set(.6, .15); m.map.needsUpdate = true;
     const g = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: false }), m);
-    g.rotation.y = -Math.PI / 2; g.position.set(X(.08), 0, Z(0)); g.castShadow = g.receiveShadow = true; G.add(g);
-  }
-  // equipamiento por bahía
-  for (let i = 1; i < nB; i++) rect(i * bw - .06, .3, i * bw + .06, P - .2, .04, .01, M.amarillo);
-  rect(.2, P - .26, L - .2, P - .14, .04, .01, M.amarillo);
-  C.bahias.forEach((nombre, i) => {
-    const uc = (i + .5) * bw, vc = 3.35;
-    if (V.etiquetas) etiqueta(nombre, uc, .4, P - .6);
-    // lámpara colgante (HB LED)
+    g.rotation.y = -Math.PI / 2; g.position.set(X(u + dir * .03), 0, Z(0)); g.castShadow = g.receiveShadow = true; G.add(g);
+  };
+  if (T.cerrarLateralIzq) lateral(.05, 1);
+  if (T.cerrarLateralDer) lateral(L, -1);
+  // lámparas colgantes (HB LED), una por cada 2 puestos
+  for (let i = 0; i < nPor; i++) {
+    const uc = (i + .5) * sp, vc = 3.35;
     rect(uc - .02, vc - .02, uc + .02, vc + .02, H - 1.6, 1.6, M.acero);
     const lamp = new THREE.Mesh(new THREE.ConeGeometry(.45, .4, 20, 1, true), M.acero);
     lamp.position.set(X(uc), H - 1.75, Z(vc)); G.add(lamp);
     rect(uc - .2, vc - .2, uc + .2, vc + .2, H - 1.95, .05, M.lampara);
     const luz = new THREE.PointLight(0xffe6b8, 40, 14, 1.6);
     luz.position.set(X(uc), H - 2.1, Z(vc)); G.add(luz);
-    // banco de trabajo / herramientas al fondo
-    rect(uc - 1.6, .25, uc - .4, .85, 0, .95, M.herramienta);
-    rect(uc + .6, .25, uc + 1.6, .75, 0, 1.2, M.correa);
-    const tipo = nombre.toUpperCase();
-    if (tipo.includes('FOSA')) {
+  }
+  // líneas de puestos
+  for (let i = 1; i < nB; i++) rect(i * bw - .05, .3, i * bw + .05, P - .2, .04, .01, M.amarillo);
+  rect(.2, P - .26, L - .2, P - .14, .04, .01, M.amarillo);
+  // puestos: todos del mismo ancho; fosa y elevador ocupan uno cada uno
+  for (let i = 0; i < nB; i++) {
+    const n = i + 1, uc = (i + .5) * bw, vc = 3.35;
+    const tipo = n === C.puestoFosa ? 'FOSA' : n === C.puestoElevador ? 'ELEVADOR' : '';
+    if (V.etiquetas) etiqueta(`P${n}${tipo ? ' ' + tipo : ''}`, uc, .4, P - .6);
+    rect(uc - .7, .2, uc + .7, .7, 0, .95, i % 2 ? M.correa : M.herramienta);     // carro de herramientas
+    if (tipo === 'FOSA') {
       const fa = C.fosa.ancho, fl = C.fosa.largo, v0 = vc - fl / 2;
       rect(uc - fa / 2 - .12, v0 - .12, uc + fa / 2 + .12, v0 + fl + .12, .04, .012, M.amarillo);
       rect(uc - fa / 2, v0, uc + fa / 2, v0 + fl, .04, .015, M.oscuro);
       for (let s = 0; s < 4; s++) rect(uc - fa / 2 + .05, v0 + .1 + s * .28, uc + fa / 2 - .05, v0 + .3 + s * .28, .045, .01, M.correa);
-    } else if (tipo.includes('ELEVADOR')) {
+    } else if (tipo === 'ELEVADOR') {
+      const px = bw / 2 - .2;                                   // columnas dentro del puesto
       for (const s of [-1, 1]) {
-        rect(uc + s * 1.65 - .18, vc - .18, uc + s * 1.65 + .18, vc + .18, 0, 3.6, M.amarillo);
-        rect(uc + s * 1.65 - .35, vc - .35, uc + s * 1.65 + .35, vc + .35, .04, .04, M.amarillo);
-        rect(uc + s * 1.2 - .1, vc - .9, uc + s * 1.2 + .1, vc + .9, 1.6, .1, M.amarillo);
+        rect(uc + s * px - .15, vc - .18, uc + s * px + .15, vc + .18, 0, 3.6, M.amarillo);
+        rect(uc + s * px - .25, vc - .35, uc + s * px + .25, vc + .35, .04, .04, M.amarillo);
+        rect(uc + s * (px - .3) - .08, vc - .9, uc + s * (px - .3) + .08, vc + .9, 1.6, .1, M.amarillo);
       }
-      rect(uc - 1.65, vc - .1, uc + 1.65, vc + .1, 3.5, .15, M.amarillo);
-      rect(uc - 1.3, vc - 2.3, uc - 1.2, vc + 2.3, .04, .01, M.amarillo);
-      rect(uc + 1.2, vc - 2.3, uc + 1.3, vc + 2.3, .04, .01, M.amarillo);
+      rect(uc - px, vc - .1, uc + px, vc + .1, 3.5, .15, M.amarillo);
       if (V.autos) auto(uc, 1.7, vc, 0xf3f3f3, Math.PI);
-    } else if (tipo.includes('LAVADO')) {
-      rect(uc - 2, 1, uc + 2, P - .4, .04, .008, M.agua);
-      rect(uc - .3, vc - .15, uc + .3, vc + .15, .05, .01, M.oscuro);               // sumidero + trampa
-      rect(uc + 1.9, .1, uc + 2.2, .4, 0, 1.1, std({ color: 0x2b6cb0 }));          // hidrolavadora
-      if (V.etiquetas) etiqueta('A1 agua', L - .4, 1.6, .5);
+    } else if (V.autos) {
+      auto(uc, .04, vc, coloresAuto[(i + 4) % coloresAuto.length], Math.PI);
     }
-  });
+  }
 
   // ---------------- oficina existente (2 niveles) + escalera metálica
   {
@@ -358,7 +359,7 @@ function construir() {
   if (V.cercas) {
     const cc = C.cercas;
     cerca(0, 0, 0, D, cc.aluzinc);                              // lateral izquierdo
-    cerca(L, 0, F, 0, cc.aluzinc);                              // fondo (tras fila 2)
+    if (F - L > .1) cerca(L, 0, F, 0, cc.aluzinc);              // fondo (si el taller no cubre todo)
     rect(F - .2, 0, F, vOf, 0, cc.muroExistente, M.muro);       // lindero derecho: muro existente
     for (let v = 0; v <= vOf; v += 2) rect(F - .14, v - .03, F - .08, v + .03, cc.muroExistente, cc.baranda, M.acero);
     rect(F - .15, 0, F - .07, vOf, cc.muroExistente + cc.baranda - .05, .05, M.acero);
@@ -371,10 +372,11 @@ function construir() {
   if (V.etiquetas) {
     etiqueta('ENTRADA / SALIDA', C.porton / 2, .3, (vF1 + D) / 2);
     etiqueta('VÍA 3.00 m – un solo sentido →', (uF1a + uOf) / 2, .3, vVia + .6);
-    etiqueta('PATIO DE MANIOBRA / GIRO / ENTREGA', 7.2, .3, 6.4 + 1.4);
-    etiqueta('PASILLO FILA 2 / PATIO', (uF2 + F) / 2, .3, (pf + vVia) / 2);
+    etiqueta('PATIO DE MANIOBRA / GIRO / ENTREGA', F / 2, .3, (Math.max(pf, T.profundidad) + vVia) / 2);
+    if (C.fila2 > 0) etiqueta('PASILLO FILA 2 / PATIO', (uF2 + F) / 2, .3, (pf + vVia) / 2);
   }
-  palma(.8, vF1 + .7); palma(L + .55, pf + .35); palma(F - .7, 9.1);
+  palma(.8, vF1 + .7); palma(F - .7, 9.1);
+  if (F - T.largo > 1) palma(T.largo + .55, pf + .35);
   farol(.6, D - .6, 'L1'); farol(F - .5, D - .3, 'L2'); farol(18.6, D - .3, 'L3'); farol(21.2, 7.5, 'L4');
 
   // ---------------- cotas
@@ -384,9 +386,9 @@ function construir() {
     etiqueta(`${fmt(F)} m`, F / 2, y, vc, 'cota');
     linea([[uc, y, 0], [uc, y, D]]); linea([[uc - .4, y, 0], [uc + .4, y, 0]]); linea([[uc - .4, y, D], [uc + .4, y, D]]);
     etiqueta(`${fmt(D)} m`, uc, y, D / 2, 'cota');
-    etiqueta(`Taller ${fmt(L)} × ${fmt(P)} m`, L / 2, Hc + 1.2, P / 2, 'cota');
-    linea([[L + .4, 0, P], [L + .4, H, P]]);
-    etiqueta(`h ${fmt(H, 1)}–${fmt(Hc, 1)} m`, L + .4, H / 2, P, 'cota');
+    etiqueta(`Taller ${fmt(L)} × ${fmt(P)} m – ${nB} puestos de ${fmt(bw, 3)} m`, L / 2, Hc + 1.2, P / 2, 'cota');
+    linea([[L - .4, 0, P + .3], [L - .4, H, P + .3]]);
+    etiqueta(`h ${fmt(H, 1)}–${fmt(Hc, 1)} m`, L - .4, H / 2, P + .3, 'cota');
     etiqueta(`Oficina ${fmt(of.ancho)} × ${fmt(of.fondo)} m`, (uOf + F) / 2, .3, D + .6, 'cota');
   }
 
@@ -396,9 +398,11 @@ function construir() {
     <table>
       <tr><td>Solar</td><td>${fmt(F)} × ${fmt(D)} m = ${fmt(F * D, 1)} m²</td></tr>
       <tr><td>Taller</td><td>${fmt(L)} × ${fmt(P)} m = ${fmt(L * P, 1)} m²</td></tr>
-      <tr><td>Bahías</td><td>${nB} × ${fmt(bw)} m</td></tr>
+      <tr><td>Puestos taller</td><td>${nB} × ${fmt(bw, 3)} m</td></tr>
+      <tr><td>Equipamiento</td><td>Fosa P${C.puestoFosa} · Elevador P${C.puestoElevador}</td></tr>
+      <tr><td>Pórticos</td><td>${nPor + 1} @ ${fmt(sp)} m</td></tr>
       <tr><td>Altura libre</td><td>${fmt(H, 1)} – ${fmt(Hc, 1)} m</td></tr>
-      <tr><td>Exhibición</td><td>${C.fila1 + C.fila2} plazas (${C.fila1} + ${C.fila2})</td></tr>
+      <tr><td>Exhibición</td><td>${C.fila1 + C.fila2} plazas${C.fila2 > 0 ? ` (${C.fila1} + ${C.fila2})` : ''}</td></tr>
       <tr><td>Plaza</td><td>${fmt(pw, 3)} × ${fmt(pf)} m</td></tr>
       <tr><td>Vía interna</td><td>${fmt(C.via)} m, un sentido</td></tr>
       <tr><td>Oficina</td><td>${fmt(of.ancho)} × ${fmt(of.fondo)} m, 2 niv.</td></tr>
@@ -411,7 +415,7 @@ function vista(tipo) {
     aerea:    [[0, 21, D / 2 + 17], [0, 0, -2.5]],
     perspectiva: [[-22, 16, D / 2 + 18], [0, 1, 0]],
     planta:   [[0, 42, .01], [0, 0, 0]],
-    taller:   [[X(C.taller.largo / 2), 4.5, Z(C.taller.profundidad + 11)], [X(C.taller.largo / 2), 2.5, Z(2)]],
+    taller:   [[X(C.taller.largo / 2), 7, Z(C.taller.profundidad + C.taller.largo * .75)], [X(C.taller.largo / 2), 2, Z(2)]],
     interior: [[X(1.2), 1.7, Z(C.taller.profundidad + 2)], [X(C.taller.largo), 2.2, Z(1)]],
     calle:    [[4, 1.7, D / 2 + 9], [0, 2, 0]],
   }[tipo];
@@ -422,13 +426,18 @@ function vista(tipo) {
 const gui = new GUI({ title: 'Modelo M3 – parámetros' });
 const r = () => construir();
 const ft = gui.addFolder('Taller');
-ft.add(C.taller, 'largo', 8, 20, .05).name('Largo').onFinishChange(r);
+ft.add(C.taller, 'largo', 8, C.solar.frente, .05).name('Largo').onFinishChange(r);
+ft.add(C, 'puestos', 4, 12, 1).name('Nº puestos').onFinishChange(r);
+ft.add(C, 'puestoFosa', 0, 12, 1).name('Puesto fosa (0 = no)').onFinishChange(r);
+ft.add(C, 'puestoElevador', 0, 12, 1).name('Puesto elevador (0 = no)').onFinishChange(r);
+ft.add(C, 'puestosPorPortico', 1, 4, 1).name('Puestos por pórtico').onFinishChange(r);
 ft.add(C.taller, 'profundidad', 4, 10, .05).name('Profundidad').onFinishChange(r);
 ft.add(C.taller, 'alturaAlero', 3, 10, .1).name('Altura alero').onFinishChange(r);
 ft.add(C.taller, 'alturaCumbrera', 3, 11, .1).name('Altura cumbrera').onFinishChange(r);
 ft.add(C.taller, 'lucernarios').name('Lucernarios').onChange(r);
 ft.add(C.taller, 'cerrarFondo').name('Cerrar fondo').onChange(r);
 ft.add(C.taller, 'cerrarLateralIzq').name('Cerrar lateral izq.').onChange(r);
+ft.add(C.taller, 'cerrarLateralDer').name('Cerrar lateral der.').onChange(r);
 const fe = gui.addFolder('Exhibición y accesos');
 fe.add(C, 'fila1', 0, 10, 1).name('Plazas fila 1').onFinishChange(r);
 fe.add(C, 'fila2', 0, 8, 1).name('Plazas fila 2').onFinishChange(r);

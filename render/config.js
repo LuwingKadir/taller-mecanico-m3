@@ -8,23 +8,29 @@ window.NAVE_CONFIG = {
 
   solar: { frente: 29.25, fondo: 18.0 },
 
-  // Nave del taller (esquina fondo-izquierda), techo a dos aguas, frente abierto
+  // Nave del taller: doble altura de extremo a extremo del solar (franja del fondo),
+  // techo a dos aguas, frente abierto hacia el patio
   taller: {
-    largo: 14.10,
+    largo: 29.25,        // = frente del solar
     profundidad: 6.50,
     alturaAlero: 6.5,
     alturaCumbrera: 7.0,
     cerrarFondo: true,
     cerrarLateralIzq: true,
+    cerrarLateralDer: true,
     lucernarios: true,
   },
-  bahias: ['B1 FOSA', 'B2 ELEVADOR', 'B3 LAVADO'],
+  // 10 puestos iguales (ancho = largo / puestos). Fosa y elevador ocupan un puesto cada uno.
+  puestos: 10,
+  puestoFosa: 1,         // número de puesto (1 = extremo izquierdo)
+  puestoElevador: 2,
+  puestosPorPortico: 2,  // separación de pórticos = 2 puestos
   fosa: { ancho: 1.0, largo: 4.5 },
 
   // Exhibición de vehículos
   plaza: { ancho: 2.525, fondo: 5.0 },
   fila1: 8,            // junto a la avenida
-  fila2: 6,            // al fondo, frente al patio
+  fila2: 0,            // eliminada: el taller ocupa la franja del fondo
 
   via: 3.0,            // vía interna de carril único
   porton: 4.0,         // portón de entrada / salida

@@ -10,9 +10,9 @@ referencias, dimensiones, planos, presupuestos y un **render 3D paramétrico**.
 | Elemento | Medida |
 |---|---|
 | Solar | 29,25 × 18,00 m |
-| Taller (nave, esquina fondo-izq.) | 14,10 × 6,50 m · 3 bahías de 4,70 m · altura libre 6,5–7,0 m |
-| Bahías | B1 Fosa (1,00 × 4,50 m) · B2 Elevador · B3 Lavado |
-| Exhibición | 14 plazas de 2,525 × 5,00 m (fila 1: 8 · fila 2: 6), sobre grava |
+| Taller (nave, de extremo a extremo) | 29,25 × 6,50 m · doble altura 6,5–7,0 m |
+| Puestos | 10 de 2,925 m: P1 Fosa · P2 Elevador · P3–P10 vehículos |
+| Exhibición | 8 plazas de 2,525 × 5,00 m sobre grava |
 | Vía interna | 3,00 m, carril único, un sentido |
 | Oficina (existente) | 5,05 × 6,40 m, 2 niveles, escalera metálica |
 | Accesos y cercas | Portón 4,00 m · verja baja 0,80 m · cerca aluzinc negra · muro existente + baranda |
